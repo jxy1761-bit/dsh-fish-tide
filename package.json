@@ -1,0 +1,55 @@
+{
+  "name": "dsh-fish-tide",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "潮汐 · Fish Tide，支持纯陪伴与可选的外部世界，管理作息、心境、约定和日记。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "views"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "companion",
+    "mood",
+    "fish-tide"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jxy1761-bit/dsh-fish-tide.git"
+  },
+  "homepage": "https://github.com/jxy1761-bit/dsh-fish-tide#readme",
+  "bugs": {
+    "url": "https://github.com/jxy1761-bit/dsh-fish-tide/issues"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=3 tests/*.test.mjs"
+  }
+}

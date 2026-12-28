@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>潮汐 · 心境手记</title>
+    <link rel="stylesheet" href="./tide.css" />
+    <link rel="stylesheet" href="./marina.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" fill="#635ed6" rx="14" />
+            <circle cx="26" cy="13" r="5" fill="#ffdfad" />
+            <path
+              d="M6 20Q12 12 20 20T34 20M7 26Q13 19 20 26T33 26"
+              stroke="white"
+              stroke-width="2.4"
+              fill="none"
+              stroke-linecap="round"
+            /></svg
+          >潮汐 <small>FISH TIDE</small>
+        </div>
+        <div class="tools">
+          <span id="notice" role="status">连接中…</span>
+          <div class="controlGlass">
+            <button
+              id="searchView"
+              type="button"
+              aria-label="搜索功能"
+              title="搜索功能 (Ctrl+K)"
+              aria-keyshortcuts="Control+k Meta+k"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="7.5" />
+                <path d="m16 16 5 5" /></svg
+              ><kbd>Ctrl K</kbd></button
+            ><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button
+            ><button id="refresh" aria-label="刷新" title="刷新"></button>
+          </div>
+        </div>
+      </header>
+      <p id="error" role="alert" hidden></p>
+      <section id="setup" hidden aria-label="首次配置">
+        <div class="welcome">
+          <span>尚未启用</span><strong>开启潮汐</strong>
+          <p>默认使用纯陪伴模式。绑定会话后，即可查看心境、作息和约定。</p>
+          <span class="toy" aria-hidden="true"></span>
+        </div>
+        <div class="steps">
+          <strong>在 AstrBot 中完成配置</strong>
+          <ol>
+            <li>用管理员账号私聊机器人，发送 /sid，复制完整会话标识。</li>
+            <li>打开「插件 → 潮汐 → 配置 → 基础设置」，勾选启用，粘贴会话标识并选择人格。</li>
+            <li>按需选择模型或开启其他功能。保存配置后，重新打开面板或点击下方按钮。</li>
+          </ol>
+          <button type="button">重新检查配置</button>
+          <p id="setupStatus" role="status"></p>
+        </div>
+      </section>
+      <div id="view" hidden>
+        <section class="hero">
+          <div id="lagoon">
+            <button type="button"><span class="portrait" aria-hidden="true"></span><small></small></button>
+          </div>
+          <div class="heroCopy">
+            <div id="date"></div>
+            <h1><span id="phase"></span><span id="wakes"></span></h1>
+            <div id="night"></div>
+            <div id="contact"></div>
+          </div>
+        </section>
+        <div id="dashboardCaption">
+          <div class="overviewTitle"><strong>生活总览</strong><span id="modeBadge"></span></div>
+          <div id="twMode" role="group" aria-label="潮汐视图" hidden>
+            <button data-mode="local" aria-pressed="true">本地</button><button data-mode="peer">配对端</button
+            ><button data-mode="both">同屏</button>
+          </div>
+        </div>
+        <p id="modeNotice" role="status" hidden></p>
+        <div id="twins"></div>
+        <section id="shelf" aria-label="潮汐小组件"></section>
+        <dialog id="sheet" aria-labelledby="sheetTitle">
+          <div class="sheetHead">
+            <strong id="sheetTitle"></strong><button type="button" id="pin"></button
+            ><button type="button" aria-label="关闭详情" id="dismiss"></button>
+          </div>
+          <div id="groups" aria-label="详情分类" hidden></div>
+          <div id="sheetBody">
+            <div id="controlNote" role="status" hidden></div>
+            <p id="sheetError" role="alert" hidden></p>
+          </div>
+        </dialog>
+        <section id="diaryPane">
+          <div class="diaryLine">
+            <strong id="j-name">潮间日记</strong><button id="j-refresh">刷新</button>
+          </div>
+          <div class="diaryLine">
+            <button id="j-prev" aria-label="上一篇">‹</button
+            ><select id="j-days" aria-label="日记日期"></select
+            ><button id="j-next" aria-label="下一篇">›</button><button id="j-latest">最新</button>
+          </div>
+          <div class="diaryLine">
+            <input type="search" id="j-find" placeholder="查找当天内容" aria-label="查找当天内容" /><span
+              id="j-hits"
+            ></span
+            ><button id="j-jump">下一处</button>
+          </div>
+          <div class="diaryLine">
+            <small id="j-count" role="status"></small><button id="j-raw">看原文</button>
+          </div>
+          <div id="j-entry"></div>
+        </section>
+        <section id="home" hidden>
+          <section class="mind" aria-label="综合心境">
+            <div>
+              <small>此刻心境 · 综合估计</small><strong id="feeling"></strong><span id="texture"></span>
+            </div>
+            <div id="ownerTone"></div>
+            <div id="peerTone"></div>
+          </section>
+          <article id="crossState" class="restCard">
+            <div class="restHead"><strong>此刻的感受</strong><span id="affectAt"></span></div>
+            <div id="affectWords"></div>
+            <div id="sharedReadings"></div>
+            <div id="restTrace"></div>
+            <details id="patterns">
+              <summary id="habitCount">经历与习惯</summary>
+              <p>
+                回看最近 90 天，每隔 30 天，旧记录的影响减半。至少跨 3 天、折算后满 4
+                次才参与自主判断。新结果可以改变原有印象。
+              </p>
+              <div id="habitRows"></div>
+            </details>
+          </article>
+          <article id="companionPressure" class="restCard">
+            <div class="restHead"><strong>心境压力</strong><span id="companionTotal"></span></div>
+            <div class="restStats" id="companionStats"></div>
+            <p>
+              临近约定时，时间压力会随剩余时间变化。已经完成或取消的安排不再计入。证据不足时，约定可先留待复核。
+            </p>
+            <p>
+              确认失约后，临时约定计 2 点，正式约定计 6 点，重要约定计 10 点，合计最多 24
+              点。失约分数不会随时间逐小时增加。补救完成或撤销失约后重新计算。
+            </p>
+          </article>
+          <article id="worldPressure" hidden class="restCard tideBalance">
+            <div class="restHead"><strong>生活压力与奖惩</strong><span id="balanceAt"></span></div>
+            <div class="restStats" id="balanceStats"></div>
+            <div id="horizon" class="restStats"></div>
+            <section id="perspective" aria-label="当前处境"></section>
+            <section class="drive" id="drive"></section>
+            <details>
+              <summary>查看账目与计分明细</summary>
+              <div id="balanceNotes"></div>
+            </details>
+            <div id="tidePace"></div>
+            <div id="balanceFocus"></div>
+            <details>
+              <summary>分数怎么算，什么时候恢复？</summary>
+              <p>
+                头像按压力分段显示，20 起若有所思，30 起有些牵挂，40 起有点发愁，50 起心事重重，60 起紧张，70
+                起焦急，85 起慌张。睡眠、刚醒和犯困优先，压力低于 40
+                且心情低落时优先显示低落。头像仅概括数值。
+              </p>
+              <p>
+                即时负担按当前钱包、身体、时间等重新计算，计时累积单列，心境条最高
+                100，另列未截断总分。资金净压力最高 100，超出不留欠账。在班临时缓解至多 4
+                点，离班撤销；新确认工钱每 2 贝缓解 1 点，单班最多 18 点，不能透支。工资不足 50
+                且不在班时仍可能继续计时。低保、小费和计划均不抵扣。每点生活压力临时增加 3 点心境压力，最多 12
+                点。无生活压力时正反馈最多缓解 3 点压力。顺利结算每班暂增 2 点责任感，最多 4
+                点。工资折算只参考近七天正常结算的班次。分歧后短时间减少无关梦境和纪念日提示，和解后解除。
+              </p>
+              <p>
+                近 24 小时有接活、无漏单且收到工资，每班 +1，最多
+                +2。余额达到长期参考且至少有三笔支出时，用排序后靠下的中间金额作参照，扣除储备和目标预算后仍能负担两笔，另加
+                1 分。
+              </p>
+              <p>
+                约定倒计时按已用时间比例的平方乘 6，最后 3 小时另从 0 增至 5。尚未开始的安排最多 1
+                点。按紧迫程度排序后，第几项就除以几，合计最多 20
+                点。到期后由失约压力接替，观测中断导致证据不足时免罚。完成、取消、修改后随状态重算。
+              </p>
+              <p>
+                周转参照取过去 24 小时可确认支出，最低 50、最高 300 贝。超过储备但不够周转和目标预算时仍有 1
+                至 2 点压力。自动验收成功每项在 24 小时内提供 1 点生活正反馈，最多 3 点。
+              </p>
+              <p>
+                低于自己的基础储备时，近 24 小时支出超过 100 贝，或至少 50 贝且超过工钱，触发每小时
+                +2，直至达标。工钱不足 50 且未在班每小时再
+                +3，正常睡眠、上班、上工待核或工资达标时暂停低收入这一项。睡前已累计的整小时和不足一小时的进度都保留，清醒且符合条件时继续。睡眠不暂停开支超标计时；储备达标后停止累计，保留原累计的一半作为恢复余压，最高
+                12 点。每连续观测到 20 分钟达标就缓解 1
+                点，跌回线下暂停。与新累计只取较高值。只计算连续观测时间。低于个人储备线时增加 2 至 4
+                点压力，每多缺 100 贝升一档，暂停周转奖励。目标缺口 +2，或余量不足一笔、余量为零 +1。近 3
+                小时多笔消费若再来一次会超出余量，另计 +1。明显身体不适 +2，半小时内有安排 +1。
+              </p>
+              <p>
+                状态改善或时间窗口过去后自动重算。压力和正反馈分开，影响自主权衡，不改变开心值、游戏余额或消费权限。只统计可识别回执，不能当完整账单。超过
+                3 分钟的身体和钱包数据不计入。日常类比只提示近 7 天同名多次购入且累计达到储备线 5%
+                的项目，小额记录仍可在具体报价时核对。
+              </p>
+            </details>
+          </article>
+          <article class="restCard">
+            <div class="restHead"><strong>睡眠与精力</strong><span id="restWindow"></span></div>
+            <div class="restStats" id="restStats"></div>
+            <details id="sleepBasis">
+              <summary>睡眠困倦怎么算？</summary>
+              <p id="sleepExplain"></p>
+            </details>
+            <div class="restMeter"><div id="drowsy"></div></div>
+            <div id="restFeel"></div>
+            <div id="restChoice"></div>
+            <section id="attentionPanel" aria-label="睡眠与行动能力">
+              <div class="restHead"><strong id="mindPhase"></strong><span id="toolAccess"></span></div>
+              <div id="capacityStats"></div>
+              <div id="resumeHint"></div>
+              <div id="lastWake"></div>
+              <details>
+                <summary>哪些操作会暂停？</summary>
+                <p>
+                  睡着后被消息叫醒，前 8 分钟只聊天。交谈累计占用原定休息达到 90
+                  分钟且尚未补回时，暂停模型工具。至少补睡 30 分钟并将未补休息降到 60
+                  分钟以内才恢复。交谈造成的损失最多计 4 小时，连续 24
+                  小时没有新增损失后到期。自然醒不触发短时限制。
+                </p>
+                <p>休息保护期间，截止前半小时受到影响的约定可免罚待核。恢复后不会自动执行当时的请求。</p>
+              </details>
+            </section>
+          </article>
+          <div class="grid">
+            <article>
+              <div class="head">
+                <h2>开心值变化</h2>
+                <select id="range" aria-label="趋势范围">
+                  <option value="12">最近 12 次</option>
+                  <option value="30">最近 30 次</option>
+                  <option value="160">全部可见</option>
+                </select>
+              </div>
+              <div class="figure"><b id="joy"></b><span id="diff"></span></div>
+              <div id="chart"></div>
+              <div id="point" aria-live="polite"></div>
+            </article>
+            <article>
+              <h2>心境各维度</h2>
+              <div id="drives"></div>
+            </article>
+          </div>
+          <div class="grid lower">
+            <article>
+              <div class="head">
+                <h2>最近互动</h2>
+                <button data-open="history">查看全部 →</button>
+              </div>
+              <div id="latest"></div>
+            </article>
+            <article>
+              <h2>互动压力</h2>
+              <div id="people"></div>
+              <p id="health"></p>
+            </article>
+          </div>
+          <div id="origin"></div>
+        </section>
+        <section id="book" hidden>
+          <article class="restCard">
+            <section id="walletBudget" hidden></section>
+            <h2>兑现与往来</h2>
+            <div class="mealBox" id="dining"></div>
+            <div id="accountability"></div>
+            <div id="bridgeStatus"></div>
+            <details>
+              <summary>最新游戏凭据</summary>
+              <div id="worldEvidence"></div>
+            </details>
+            <details>
+              <summary>最近 24 小时 · 可核实收支</summary>
+              <div id="ledger"></div>
+            </details>
+            <details>
+              <summary>近七天互助 · 最近十条</summary>
+              <div id="exchange"></div>
+            </details>
+            <p>
+              未接受的邀请不入账，赠礼不自动算债。确认失约后，临时约定计 2 点，正式约定计 6 点，重要约定计 10
+              点，合计最多 24 点。失约分数不会随时间逐小时增加。补救完成或撤销失约后重新计算。
+            </p>
+          </article>
+          <div class="grid even">
+            <article>
+              <div class="head">
+                <h2>纪念日</h2>
+                <button id="newday">＋ 添加日期</button>
+              </div>
+              <div id="dates"></div>
+            </article>
+            <article>
+              <div class="head">
+                <h2>约定</h2>
+                <button id="newpromise">＋ 记录约定</button>
+              </div>
+              <small id="bookCount"></small>
+              <details class="agreementRules">
+                <summary>失约如何计分？</summary>
+                <p>
+                  确认失约后，临时约定计 2 点，正式约定计 6 点，重要约定计 10 点，合计最多 24
+                  点。失约分数不会随时间逐小时增加。补救完成或撤销失约后重新计算。
+                </p>
+              </details>
+              <details id="auditBook">
+                <summary id="reviewTitle">登记与补审</summary>
+                <div id="reviewRows"></div>
+              </details>
+              <div id="promises"></div>
+              <details id="pastBook">
+                <summary id="pastCount">历史约定</summary>
+                <div id="past"></div>
+              </details>
+            </article>
+          </div>
+          <article>
+            <div class="head">
+              <h2>梦境与分享</h2>
+              <select id="kind" aria-label="内容筛选">
+                <option>全部</option>
+                <option>梦境</option>
+                <option>分享</option>
+              </select>
+            </div>
+            <div id="life"></div>
+            <small>梦境为虚构内容。已供考虑仅表示有过分享机会。约定不会自动执行。</small>
+          </article>
+        </section>
+        <section id="history" hidden>
+          <article>
+            <details>
+              <summary>串门怎样影响心情？</summary>
+              <p>
+                来自配对方的肯定、关心、道歉或和解对开心与减压的影响，受「心境调节」中的常规比例、负面反馈后的比例和滚动一小时上限约束。
+                连续表扬不会放大效果，短时间重复仍会衰减。社交感受、配对方关系和历史记录不受这些比例限制。
+              </p>
+            </details>
+            <div class="head">
+              <h2>互动记录</h2>
+              <select id="filter" aria-label="筛选互动记录">
+                <option>全部</option>
+                <option>用户</option>
+                <option>串门</option>
+                <option>未判定</option>
+                <option>睡眠</option>
+              </select>
+            </div>
+            <div id="rows"></div>
+            <button id="more">显示更多</button>
+          </article>
+        </section>
+        <footer>北京时间 · 心境数值为模拟状态，随时间自然变化</footer>
+      </div>
+      <dialog id="budgetEdit" aria-labelledby="budgetTitle">
+        <form method="dialog">
+          <div class="editIntro">
+            <span class="toy"></span>
+            <h2 id="budgetTitle"></h2>
+          </div>
+          <label id="budgetAmountRow"
+            ><span id="budgetAmountLabel"></span
+            ><input
+              id="budgetAmount"
+              required
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="9999999"
+              step="1"
+          /></label>
+          <div id="picks" class="quickPick"></div>
+          <div id="budgetHorizon">
+            <label
+              >有效天数<input
+                id="budgetDays"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="365"
+                step="1"
+                required
+            /></label>
+            <label>用途（选填）<input id="budgetLabel" maxlength="32" autocomplete="off" /></label>
+          </div>
+          <div id="budgetProjection"><span>保存后目标</span><strong id="estimate"></strong></div>
+          <p id="budgetExplain"></p>
+          <div class="tools">
+            <button value="cancel" formnovalidate>返回</button
+            ><button class="primary" value="save">确认保存</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="edit">
+        <form method="dialog">
+          <h2 id="editTitle"></h2>
+          <input id="editDay" aria-label="日期" placeholder="月日，例如 05-20" /><label id="limitBox"
+            >指定截止时间（北京时间，选填）<input type="datetime-local" id="limitTime" /></label
+          ><input id="editText" aria-label="记录内容" maxlength="120" placeholder="填写内容" />
+          <p id="confirm"></p>
+          <div class="tools">
+            <button value="cancel">返回</button><button class="primary" value="save">保存</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <dialog id="navigatorBox" aria-label="快速跳转">
+      <div class="queryBar">
+        <input type="search" aria-label="搜索功能" placeholder="搜索功能" autocomplete="off" /><button
+          type="button"
+        >
+          关闭
+        </button>
+      </div>
+      <div data-nav-list></div>
+    </dialog>
+    <script src="./dsh-bridge.js"></script>
+    <script type="module" src="./marina.js"></script>
+    <script type="module" src="./lagoon.js"></script>
+    <script type="module" src="./tide.js"></script>
+  </body>
+</html>

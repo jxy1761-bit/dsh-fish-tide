@@ -1,0 +1,17 @@
+node_modules/
+.env*
+.dsh/
+*.db*
+*.sqlite*
+*.log
+*.bak
+*.fish-backup-*
+settings.json
+tests/.tmp/
+**/.tmp/
+coverage/
+fish-recall/
+fish-tide/
+fish-plans/
+.DS_Store
+Thumbs.db
