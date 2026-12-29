@@ -2,7 +2,7 @@
 
 # 潮汐 · Fish Tide for DSH
 
-[下载 v1.1.0](https://github.com/jxy1761-bit/dsh-fish-tide/releases/tag/v1.1.0) · [最新发行版](https://github.com/jxy1761-bit/dsh-fish-tide/releases/latest) · [全部 105 项设置](docs/settings.md) · [测试范围](docs/verification.md) · [问题反馈](https://github.com/jxy1761-bit/dsh-fish-tide/issues)
+> **实验性版本 · 不提供长期维护**　DSH 移植版保留现有源码和安装包供试用，后续不承诺功能同步、兼容性适配或定期修复。长期维护仅面向 [AstrBot 版](https://github.com/jxy1761-bit/astrbot_plugin_fish_tide)。两版配置和数据不能直接互换。§n§n[下载实验版 v1.1.0](https://github.com/jxy1761-bit/dsh-fish-tide/releases/tag/v1.1.0) · [所有发行记录](https://github.com/jxy1761-bit/dsh-fish-tide/releases) · [全部 105 项设置](docs/settings.md) · [测试范围](docs/verification.md) · [问题反馈](https://github.com/jxy1761-bit/dsh-fish-tide/issues)
 
 在 DeepSeek Harness（DSH）里，给角色留一份持续更新的生活记录。你可以看她现在累不累，上次答应了什么，还有哪些事情需要核实。
 
